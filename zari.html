@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ζάρι Επιρρημάτων</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #fef9f0;
+    --primary: #ff6b35;
+    --secondary: #4ecdc4;
+    --accent: #ffe66d;
+    --purple: #a855f7;
+    --green: #22c55e;
+    --blue: #3b82f6;
+    --red: #ef4444;
+    --dark: #1e293b;
+    --card: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    padding: 16px;
+    color: var(--dark);
+  }
+
+  h1 {
+    font-family: 'Fredoka One', cursive;
+    text-align: center;
+    font-size: 2rem;
+    color: var(--primary);
+    text-shadow: 3px 3px 0 #ffd6c8;
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 0.85rem;
+    color: #94a3b8;
+    margin-bottom: 16px;
+  }
+
+  .game-container {
+    max-width: 900px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 650px) {
+    .game-container { grid-template-columns: 1fr; }
+  }
+
+  /* LEFT PANEL */
+  .left-panel { display: flex; flex-direction: column; gap: 14px; }
+
+  .dice-area {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    border: 3px solid #f1f5f9;
+  }
+
+  /* 3D DICE */
+  .scene {
+    width: 110px;
+    height: 110px;
+    perspective: 500px;
+    cursor: pointer;
+  }
+
+  .cube {
+    width: 110px;
+    height: 110px;
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateX(20deg) rotateY(30deg);
+    transition: transform 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .cube.rolling {
+    animation: rollDice 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  }
+
+  @keyframes rollDice {
+    0%   { transform: rotateX(20deg) rotateY(30deg); }
+    25%  { transform: rotateX(200deg) rotateY(180deg) rotateZ(90deg); }
+    50%  { transform: rotateX(400deg) rotateY(360deg) rotateZ(45deg); }
+    75%  { transform: rotateX(560deg) rotateY(520deg) rotateZ(180deg); }
+    100% { transform: var(--final-rot); }
+  }
+
+  .face {
+    position: absolute;
+    width: 110px;
+    height: 110px;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 8px;
+    border: 3px solid rgba(255,255,255,0.5);
+    backface-visibility: hidden;
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    line-height: 1.2;
+  }
+
+  .face .face-icon { font-size: 1.6rem; margin-bottom: 4px; }
+
+  .face-1 { background: linear-gradient(135deg, #3b82f6, #1d4ed8); transform: translateZ(55px); }
+  .face-2 { background: linear-gradient(135deg, #22c55e, #15803d); transform: rotateY(90deg) translateZ(55px); }
+  .face-3 { background: linear-gradient(135deg, #f59e0b, #d97706); transform: rotateY(180deg) translateZ(55px); }
+  .face-4 { background: linear-gradient(135deg, #ef4444, #b91c1c); transform: rotateY(-90deg) translateZ(55px); }
+  .face-5 { background: linear-gradient(135deg, #a855f7, #7e22ce); transform: rotateX(90deg) translateZ(55px); }
+  .face-6 { background: linear-gradient(135deg, #ec4899, #be185d); transform: rotateX(-90deg) translateZ(55px); }
+
+  /* Face rotations for each result */
+  .show-1 { --final-rot: rotateX(-20deg) rotateY(-30deg); }
+  .show-2 { --final-rot: rotateX(-20deg) rotateY(-120deg); }
+  .show-3 { --final-rot: rotateX(-20deg) rotateY(-210deg); }
+  .show-4 { --final-rot: rotateX(-20deg) rotateY(-300deg); }
+  .show-5 { --final-rot: rotateX(-110deg) rotateY(-30deg); }
+  .show-6 { --final-rot: rotateX(70deg) rotateY(-30deg); }
+
+  .roll-btn {
+    background: linear-gradient(135deg, var(--primary), #e85d2f);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 32px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(255,107,53,0.4);
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+
+  .roll-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,107,53,0.5); }
+  .roll-btn:active { transform: translateY(0); }
+  .roll-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .result-label {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    color: var(--dark);
+    text-align: center;
+    min-height: 28px;
+    padding: 6px 16px;
+    background: #f8fafc;
+    border-radius: 10px;
+    width: 100%;
+  }
+
+  .timer-bar-wrap {
+    width: 100%;
+    background: #e2e8f0;
+    border-radius: 10px;
+    height: 12px;
+    overflow: hidden;
+  }
+
+  .timer-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444);
+    border-radius: 10px;
+    transition: width 1s linear;
+    width: 100%;
+  }
+
+  .timer-text {
+    font-size: 0.85rem;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* ADVERBS TABLE */
+  /* FULL WIDTH ADVERBS TABLE */
+  .full-table-wrap {
+    max-width: 900px;
+    margin: 16px auto 0;
+    background: var(--card);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border: 3px solid #f1f5f9;
+  }
+
+  .full-table-wrap h3 {
+    font-family: 'Fredoka One', cursive;
+    color: var(--secondary);
+    margin-bottom: 12px;
+    font-size: 1.05rem;
+    text-align: center;
+  }
+
+  .adverbs-flat-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 7px;
+  }
+
+  @media (max-width: 650px) {
+    .adverbs-flat-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .adv-chip {
+    background: #f1f5f9;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 7px 6px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--dark);
+    text-align: center;
+  }
+
+  .adv-chip:hover { background: var(--accent); border-color: #f59e0b; transform: scale(1.06); }
+  .adv-chip.wrong { background: #fecaca; border-color: #ef4444; animation: shake 0.4s; }
+  .adv-chip.correct { background: #bbf7d0; border-color: #22c55e; }
+  .adv-chip.used { opacity: 0.3; pointer-events: none; text-decoration: line-through; }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* RIGHT PANEL */
+  .right-panel { display: flex; flex-direction: column; gap: 14px; }
+
+  .puzzle-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border: 3px solid #f1f5f9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .puzzle-card h3 {
+    font-family: 'Fredoka One', cursive;
+    color: var(--purple);
+    font-size: 1rem;
+  }
+
+  .puzzle-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+    border: 3px solid var(--purple);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--purple);
+  }
+
+  .puzzle-piece {
+    width: 60px;
+    height: 60px;
+    background: #e2e8f0;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .puzzle-piece.revealed {
+    cursor: default;
+  }
+
+  .puzzle-piece.available {
+    background: #fef3c7;
+    cursor: pointer;
+    animation: pulse-piece 1s ease-in-out infinite alternate;
+  }
+
+  .puzzle-piece.available::after {
+    content: '?';
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    color: #f59e0b;
+  }
+
+  @keyframes pulse-piece {
+    from { box-shadow: inset 0 0 0 3px #f59e0b; }
+    to { box-shadow: inset 0 0 0 3px #ef4444; }
+  }
+
+  .puzzle-piece svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .piece-cover {
+    position: absolute;
+    inset: 0;
+    background: #cbd5e1;
+    transition: opacity 0.5s;
+  }
+
+  .puzzle-piece.revealed .piece-cover {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .score-area {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 14px 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border: 3px solid #f1f5f9;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+  }
+
+  .score-item { text-align: center; }
+  .score-num {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.8rem;
+    line-height: 1;
+  }
+  .score-lbl { font-size: 0.72rem; color: #64748b; font-weight: 700; }
+
+  /* MESSAGE BOX */
+  .msg-box {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 14px 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border: 3px solid #f1f5f9;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--dark);
+  }
+
+  .msg-box.success { border-color: var(--green); background: #f0fdf4; color: var(--green); }
+  .msg-box.error { border-color: var(--red); background: #fef2f2; color: var(--red); }
+  .msg-box.bonus { border-color: var(--purple); background: #faf5ff; color: var(--purple); }
+  .msg-box.info { border-color: var(--blue); background: #eff6ff; color: var(--blue); }
+
+  /* PICK PIECE PROMPT */
+  .pick-prompt {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    background: #faf5ff;
+    border: 2px dashed var(--purple);
+    border-radius: 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--purple);
+  }
+
+  .pick-prompt.active { display: flex; }
+
+  /* WIN OVERLAY */
+  .win-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .win-overlay.show { display: flex; }
+
+  .win-card {
+    background: white;
+    border-radius: 24px;
+    padding: 40px;
+    text-align: center;
+    max-width: 380px;
+    width: 90%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+
+  .win-card h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    color: var(--primary);
+    margin-bottom: 10px;
+  }
+
+  .win-card p { color: #64748b; margin-bottom: 20px; font-size: 0.95rem; }
+
+  .restart-btn {
+    background: linear-gradient(135deg, var(--secondary), #0891b2);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 32px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(78,205,196,0.4);
+    transition: all 0.2s;
+  }
+
+  .restart-btn:hover { transform: translateY(-2px); }
+
+  /* CATEGORY TAG */
+  .cat-tag {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.85rem;
+    color: white;
+    margin-top: 4px;
+  }
+
+  .cat-topos { background: var(--blue); }
+  .cat-xronos { background: var(--green); }
+  .cat-tropos { background: var(--primary); }
+  .cat-aitia { background: var(--red); }
+  .cat-posotita { background: #f59e0b; }
+  .cat-bonus { background: var(--purple); }
+  .cat-xana { background: #64748b; }
+
+  .footer {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 0.75rem;
+    color: #94a3b8;
+  }
+
+  .footer a { color: var(--secondary); text-decoration: none; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<h1>🎲 Ζάρι Επιρρημάτων</h1>
+<p class="subtitle">Ρίξε το ζάρι, βρες το σωστό επίρρημα, αποκάλυψε το παζλ!</p>
+
+<div class="game-container">
+  <!-- LEFT -->
+  <div class="left-panel">
+
+    <div class="dice-area">
+      <div class="scene" onclick="rollDice()">
+        <div class="cube" id="cube">
+          <div class="face face-1"><span class="face-icon">📍</span>ΤΟΠΟΥ</div>
+          <div class="face face-2"><span class="face-icon">⏰</span>ΧΡΟΝΟΥ</div>
+          <div class="face face-3"><span class="face-icon">🎭</span>ΤΡΟΠΟΥ</div>
+          <div class="face face-4"><span class="face-icon">🔢</span>ΠΟΣΟΤΙΚΑ</div>
+          <div class="face face-5"><span class="face-icon">🌟</span>BONUS!</div>
+          <div class="face face-6"><span class="face-icon">🔄</span>ΞΑΝΑ!</div>
+        </div>
+      </div>
+
+      <button class="roll-btn" id="rollBtn" onclick="rollDice()">🎲 ΡΙΞΕ ΤΟ ΖΑΡΙ</button>
+
+      <div class="result-label" id="resultLabel">Πάτα το κουμπί για να ρίξεις!</div>
+
+      <div class="timer-bar-wrap">
+        <div class="timer-bar" id="timerBar"></div>
+      </div>
+      <div class="timer-text" id="timerText">⏱ Χρόνος: —</div>
+    </div>
+
+    <div class="msg-box" id="msgBox">🎯 Ρίξε το ζάρι για να ξεκινήσεις!</div>
+
+    <div class="pick-prompt" id="pickPrompt">
+      ✅ Σωστά! Τώρα επίλεξε ένα κομμάτι παζλ για να αποκαλυφθεί!
+    </div>
+
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-panel">
+
+    <div class="score-area">
+      <div class="score-item">
+        <div class="score-num" id="scoreCorrect" style="color:var(--green)">0</div>
+        <div class="score-lbl">ΣΩΣΤΑ</div>
+      </div>
+      <div class="score-item">
+        <div class="score-num" id="scoreWrong" style="color:var(--red)">0</div>
+        <div class="score-lbl">ΛΑΘΗ</div>
+      </div>
+      <div class="score-item">
+        <div class="score-num" id="scorePieces" style="color:var(--purple)">0/20</div>
+        <div class="score-lbl">ΚΟΜΜΑΤΙΑ</div>
+      </div>
+      <div class="score-item">
+        <div class="score-num" id="scoreTotal" style="color:var(--primary)">0</div>
+        <div class="score-lbl">ΠΌΝΤΟΙ</div>
+      </div>
+    </div>
+
+    <div class="puzzle-card">
+      <h3>🧩 Παζλ — Αποκάλυψε την εικόνα!</h3>
+      <div class="puzzle-grid" id="puzzleGrid"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FULL WIDTH TABLE BELOW -->
+<div class="full-table-wrap">
+  <h3>📋 Πίνακας Επιρρημάτων — Επίλεξε το σωστό!</h3>
+  <div class="adverbs-flat-grid" id="adverbsGrid"></div>
+</div>
+
+<div class="win-overlay" id="winOverlay">
+  <div class="win-card">
+    <div style="font-size:4rem">🎉</div>
+    <h2>Μπράβο σου!</h2>
+    <p id="winMsg">Αποκάλυψες όλο το παζλ!</p>
+    <button class="restart-btn" onclick="restartGame()">🔄 Νέο Παιχνίδι</button>
+  </div>
+</div>
+
+<div class="footer">
+  Δημιουργός: <strong>Χαράλαμπος Διαμαντής</strong> |
+  <a href="https://daskalemata.weebly.com/" target="_blank">daskalemata.weebly.com</a>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const CATEGORIES = {
+  topos:    { label: 'ΤΟΠΟΥ',   icon: '📍', cls: 'cat-topos',    face: 1 },
+  xronos:   { label: 'ΧΡΟΝΟΥ',  icon: '⏰', cls: 'cat-xronos',   face: 2 },
+  tropos:   { label: 'ΤΡΟΠΟΥ',  icon: '🎭', cls: 'cat-tropos',   face: 3 },
+  posotita: { label: 'ΠΟΣΟΤΙΚΑ', icon: '🔢', cls: 'cat-posotita', face: 4 },
+  bonus:    { label: 'BONUS!',  icon: '🌟', cls: 'cat-bonus',    face: 5 },
+  xana:     { label: 'ΞΑΝΑ!',   icon: '🔄', cls: 'cat-xana',     face: 6 },
+};
+
+const ADVERBS = {
+  topos:    ['εδώ','εκεί','παντού','πουθενά','μέσα','έξω','κοντά','μακριά'],
+  xronos:   ['τώρα','σήμερα','χθες','αύριο','πάντα','ποτέ','αμέσως','νωρίς','μόλις'],
+  tropos:   ['καλά','γρήγορα','αργά','εύκολα','δύσκολα','ήσυχα','δυνατά','έτσι','ευχαρίστως','βιαστικά','ευτυχώς','δυστυχώς','βέβαια','φυσικά'],
+  posotita: ['πολύ','λίγο','αρκετά','πάρα πολύ','καθόλου','ελάχιστα','περίπου','σχεδόν'],
+};
+
+// All adverbs mixed (for table) — mark posotita ones
+const ALL_ADVERBS = [];
+Object.entries(ADVERBS).forEach(([cat, arr]) => {
+  arr.forEach(w => ALL_ADVERBS.push({ word: w, cat }));
+});
+// Shuffle
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ============================================================
+// PUZZLE SVG — 5x4 grid = 20 pieces
+// The SVG has many objects: sun, rainbow, house, tree, bird, flowers, cloud, boat, kite, butterfly, mountain
+// ============================================================
+const PUZZLE_COLS = 5;
+const PUZZLE_ROWS = 4;
+const PIECE_W = 60;
+const PIECE_H = 60;
+const SVG_W = PUZZLE_COLS * PIECE_W; // 300
+const SVG_H = PUZZLE_ROWS * PIECE_H; // 240
+
+const SCENE_SVG = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 240" width="300" height="240">
+  <!-- Sky background -->
+  <rect width="300" height="170" fill="#dbeafe"/>
+  <!-- Ground -->
+  <rect y="170" width="300" height="70" fill="#bbf7d0"/>
+
+  <!-- Sun -->
+  <circle cx="260" cy="38" r="26" fill="#fef08a" stroke="#fbbf24" stroke-width="3"/>
+  <line x1="260" y1="5" x2="260" y2="0" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <line x1="260" y1="71" x2="260" y2="76" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <line x1="227" y1="38" x2="222" y2="38" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <line x1="293" y1="38" x2="298" y2="38" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <line x1="237" y1="15" x2="234" y2="12" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <line x1="283" y1="61" x2="286" y2="64" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <line x1="237" y1="61" x2="234" y2="64" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <line x1="283" y1="15" x2="286" y2="12" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Rainbow -->
+  <path d="M 10 130 Q 80 50 160 90" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 15 135 Q 82 58 160 97" fill="none" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 20 140 Q 84 66 160 104" fill="none" stroke="#eab308" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 26 144 Q 87 74 160 110" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 32 147 Q 90 82 160 116" fill="none" stroke="#3b82f6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 38 150 Q 93 89 160 122" fill="none" stroke="#a855f7" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Cloud 1 -->
+  <ellipse cx="80" cy="35" rx="28" ry="16" fill="white" stroke="#bfdbfe" stroke-width="2"/>
+  <ellipse cx="60" cy="40" rx="18" ry="12" fill="white" stroke="#bfdbfe" stroke-width="2"/>
+  <ellipse cx="100" cy="42" rx="16" ry="11" fill="white" stroke="#bfdbfe" stroke-width="2"/>
+
+  <!-- Cloud 2 -->
+  <ellipse cx="185" cy="22" rx="22" ry="13" fill="white" stroke="#bfdbfe" stroke-width="2"/>
+  <ellipse cx="168" cy="27" rx="14" ry="10" fill="white" stroke="#bfdbfe" stroke-width="2"/>
+  <ellipse cx="202" cy="28" rx="13" ry="9" fill="white" stroke="#bfdbfe" stroke-width="2"/>
+
+  <!-- Mountain -->
+  <polygon points="160,170 210,90 260,170" fill="#a3e635" stroke="#65a30d" stroke-width="2"/>
+  <polygon points="200,170 240,105 280,170" fill="#86efac" stroke="#4ade80" stroke-width="2"/>
+  <!-- Snow cap -->
+  <polygon points="210,90 200,115 220,115" fill="white" stroke="#d1fae5" stroke-width="1"/>
+
+  <!-- House -->
+  <rect x="30" y="140" width="60" height="40" fill="#fca5a5" stroke="#ef4444" stroke-width="2.5"/>
+  <polygon points="20,140 90,140 55,110" fill="#fbbf24" stroke="#f59e0b" stroke-width="2.5"/>
+  <!-- Door -->
+  <rect x="50" y="158" width="16" height="22" rx="8" fill="#92400e" stroke="#78350f" stroke-width="2"/>
+  <!-- Windows -->
+  <rect x="34" y="148" width="12" height="12" rx="2" fill="#bfdbfe" stroke="#3b82f6" stroke-width="1.5"/>
+  <rect x="70" y="148" width="12" height="12" rx="2" fill="#bfdbfe" stroke="#3b82f6" stroke-width="1.5"/>
+  <!-- Chimney -->
+  <rect x="70" y="110" width="10" height="20" fill="#fca5a5" stroke="#ef4444" stroke-width="2"/>
+
+  <!-- Tree 1 -->
+  <rect x="120" y="155" width="8" height="20" fill="#92400e" stroke="#78350f" stroke-width="2"/>
+  <circle cx="124" cy="148" r="18" fill="#4ade80" stroke="#16a34a" stroke-width="2.5"/>
+  <circle cx="114" cy="155" r="12" fill="#4ade80" stroke="#16a34a" stroke-width="2"/>
+  <circle cx="134" cy="155" r="12" fill="#22c55e" stroke="#16a34a" stroke-width="2"/>
+
+  <!-- Tree 2 (small) -->
+  <rect x="148" y="162" width="6" height="15" fill="#92400e" stroke="#78350f" stroke-width="1.5"/>
+  <circle cx="151" cy="155" r="13" fill="#86efac" stroke="#4ade80" stroke-width="2"/>
+
+  <!-- Kite -->
+  <polygon points="38,55 55,38 72,55 55,72" fill="#fb7185" stroke="#e11d48" stroke-width="2"/>
+  <line x1="55" y1="55" x2="55" y2="38" stroke="#e11d48" stroke-width="1.5"/>
+  <line x1="38" y1="55" x2="72" y2="55" stroke="#e11d48" stroke-width="1.5"/>
+  <!-- Kite tail -->
+  <path d="M 55 72 Q 48 82 55 90 Q 62 98 55 106" fill="none" stroke="#f97316" stroke-width="2" stroke-dasharray="4,3"/>
+
+  <!-- Birds (V shapes) -->
+  <path d="M 130 45 Q 135 40 140 45" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 142 38 Q 147 33 152 38" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 155 50 Q 159 45 163 50" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Boat on river/lake -->
+  <ellipse cx="220" cy="182" rx="40" ry="8" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.5"/>
+  <path d="M 190 182 Q 220 168 250 182" fill="#fb923c" stroke="#ea580c" stroke-width="2"/>
+  <line x1="220" y1="168" x2="220" y2="148" stroke="#78350f" stroke-width="2.5"/>
+  <polygon points="220,148 240,158 220,165" fill="#fef08a" stroke="#f59e0b" stroke-width="1.5"/>
+
+  <!-- Butterfly -->
+  <ellipse cx="175" cy="130" rx="10" ry="7" fill="#f9a8d4" stroke="#ec4899" stroke-width="1.5" transform="rotate(-30,175,130)"/>
+  <ellipse cx="185" cy="128" rx="10" ry="7" fill="#f9a8d4" stroke="#ec4899" stroke-width="1.5" transform="rotate(30,185,128)"/>
+  <ellipse cx="175" cy="138" rx="7" ry="5" fill="#fbcfe8" stroke="#ec4899" stroke-width="1" transform="rotate(20,175,138)"/>
+  <ellipse cx="184" cy="137" rx="7" ry="5" fill="#fbcfe8" stroke="#ec4899" stroke-width="1" transform="rotate(-20,184,137)"/>
+  <ellipse cx="180" cy="133" rx="2" ry="6" fill="#1e293b"/>
+  <!-- Antenna -->
+  <line x1="179" y1="128" x2="174" y2="122" stroke="#1e293b" stroke-width="1.2"/>
+  <line x1="181" y1="128" x2="186" y2="122" stroke="#1e293b" stroke-width="1.2"/>
+  <circle cx="174" cy="121" r="2" fill="#ec4899"/>
+  <circle cx="186" cy="121" r="2" fill="#ec4899"/>
+
+  <!-- Flowers -->
+  <!-- Flower 1 -->
+  <line x1="10" y1="210" x2="10" y2="185" stroke="#16a34a" stroke-width="2.5"/>
+  <circle cx="10" cy="185" r="8" fill="#fbbf24" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="3" cy="180" r="5" fill="#fb923c" stroke="#ea580c" stroke-width="1.5"/>
+  <circle cx="17" cy="180" r="5" fill="#fb923c" stroke="#ea580c" stroke-width="1.5"/>
+  <circle cx="3" cy="190" r="5" fill="#fb923c" stroke="#ea580c" stroke-width="1.5"/>
+  <circle cx="17" cy="190" r="5" fill="#fb923c" stroke="#ea580c" stroke-width="1.5"/>
+
+  <!-- Flower 2 -->
+  <line x1="290" y1="210" x2="290" y2="188" stroke="#16a34a" stroke-width="2.5"/>
+  <circle cx="290" cy="188" r="8" fill="#fbbf24" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="283" cy="183" r="5" fill="#a855f7" stroke="#7e22ce" stroke-width="1.5"/>
+  <circle cx="297" cy="183" r="5" fill="#a855f7" stroke="#7e22ce" stroke-width="1.5"/>
+  <circle cx="283" cy="193" r="5" fill="#ec4899" stroke="#be185d" stroke-width="1.5"/>
+  <circle cx="297" cy="193" r="5" fill="#ec4899" stroke="#be185d" stroke-width="1.5"/>
+
+  <!-- Flower 3 -->
+  <line x1="100" y1="215" x2="100" y2="195" stroke="#16a34a" stroke-width="2"/>
+  <circle cx="100" cy="194" r="6" fill="#fef08a" stroke="#eab308" stroke-width="1.5"/>
+  <circle cx="94" cy="190" r="4" fill="#f472b6" stroke="#db2777" stroke-width="1"/>
+  <circle cx="106" cy="190" r="4" fill="#f472b6" stroke="#db2777" stroke-width="1"/>
+  <circle cx="94" cy="198" r="4" fill="#f472b6" stroke="#db2777" stroke-width="1"/>
+  <circle cx="106" cy="198" r="4" fill="#f472b6" stroke="#db2777" stroke-width="1"/>
+</svg>`;
+
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  rolling: false,
+  currentCat: null,
+  waitingForAdverb: false,
+  waitingForPiece: false,
+  piecesRevealed: [],
+  piecesAvailable: [],
+  correct: 0,
+  wrong: 0,
+  points: 0,
+  timeLeft: 0,
+  timerInterval: null,
+  usedFaces: [],
+  shuffledWords: [],
+  gameOver: false,
+};
+
+const TOTAL_PIECES = PUZZLE_COLS * PUZZLE_ROWS; // 20
+
+// ============================================================
+// INIT
+// ============================================================
+function initGame() {
+  state = {
+    rolling: false,
+    currentCat: null,
+    waitingForAdverb: false,
+    waitingForPiece: false,
+    piecesRevealed: Array(TOTAL_PIECES).fill(false),
+    piecesAvailable: [],
+    correct: 0,
+    wrong: 0,
+    points: 0,
+    timeLeft: 0,
+    timerInterval: null,
+    usedFaces: [],
+    shuffledWords: shuffle(ALL_ADVERBS),
+    gameOver: false,
+  };
+
+  buildTable();
+  buildPuzzle();
+  updateScore();
+  document.getElementById('resultLabel').textContent = 'Πάτα για να ρίξεις!';
+  document.getElementById('msgBox').textContent = '🎯 Ρίξε το ζάρι για να ξεκινήσεις!';
+  document.getElementById('msgBox').className = 'msg-box';
+  document.getElementById('pickPrompt').className = 'pick-prompt';
+  document.getElementById('timerText').textContent = '⏱ Χρόνος: —';
+  document.getElementById('timerBar').style.width = '100%';
+  document.getElementById('cube').className = 'cube';
+  document.getElementById('rollBtn').disabled = false;
+}
+
+function buildTable() {
+  const grid = document.getElementById('adverbsGrid');
+  grid.innerHTML = '';
+  // Shuffle all words and display flat — no category labels
+  state.shuffledWords.forEach((item, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'adv-chip';
+    chip.textContent = item.word;
+    chip.dataset.idx = i;
+    chip.dataset.cat = item.cat;
+    chip.onclick = () => selectAdverb(i);
+    grid.appendChild(chip);
+  });
+}
+
+function buildPuzzle() {
+  const grid = document.getElementById('puzzleGrid');
+  grid.innerHTML = '';
+
+  for (let row = 0; row < PUZZLE_ROWS; row++) {
+    for (let col = 0; col < PUZZLE_COLS; col++) {
+      const idx = row * PUZZLE_COLS + col;
+
+      // Clip SVG to show only this piece's portion
+      const svgFrag = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="${col * PIECE_W} ${row * PIECE_H} ${PIECE_W} ${PIECE_H}" 
+             width="${PIECE_W}" height="${PIECE_H}">
+          ${SCENE_SVG.replace(/<svg[^>]*>/, '').replace('</svg>', '')}
+        </svg>`;
+
+      const piece = document.createElement('div');
+      piece.className = 'puzzle-piece';
+      piece.dataset.idx = idx;
+      piece.innerHTML = svgFrag + `<div class="piece-cover" id="cover-${idx}"></div>`;
+      piece.onclick = () => clickPiece(idx);
+      grid.appendChild(piece);
+    }
+  }
+}
+
+// ============================================================
+// ROLL DICE
+// ============================================================
+// Weighted random that avoids repeating same face 3x in a row
+function pickFace() {
+  // All 6 faces
+  const faces = [1,2,3,4,5,6];
+  // Avoid last face repeated
+  const last = state.usedFaces.slice(-1)[0];
+  const available = faces.filter(f => f !== last);
+  const f = available[Math.floor(Math.random() * available.length)];
+  state.usedFaces.push(f);
+  if (state.usedFaces.length > 6) state.usedFaces.shift();
+  return f;
+}
+
+function rollDice() {
+  if (state.rolling || state.waitingForAdverb || state.waitingForPiece || state.gameOver) return;
+
+  clearTimer();
+  state.rolling = true;
+  document.getElementById('rollBtn').disabled = true;
+  document.getElementById('msgBox').textContent = '🎲 Ρίχνω...';
+  document.getElementById('msgBox').className = 'msg-box info';
+  document.getElementById('pickPrompt').className = 'pick-prompt';
+
+  const face = pickFace();
+  const cube = document.getElementById('cube');
+  cube.className = 'cube';
+  void cube.offsetWidth; // reflow
+
+  cube.classList.add('rolling', `show-${face}`);
+
+  setTimeout(() => {
+    state.rolling = false;
+    state.currentCat = ['topos','xronos','tropos','posotita','bonus','xana'][face - 1];
+    showFaceResult(state.currentCat);
+  }, 1300);
+}
+
+function showFaceResult(cat) {
+  const info = CATEGORIES[cat];
+  const label = document.getElementById('resultLabel');
+  label.innerHTML = `<span class="${info.cls} cat-tag">${info.icon} ${info.label}</span>`;
+
+  if (cat === 'xana') {
+    document.getElementById('msgBox').textContent = '🔄 Ξαναρίξε το ζάρι!';
+    document.getElementById('msgBox').className = 'msg-box info';
+    document.getElementById('rollBtn').disabled = false;
+
+  } else if (cat === 'bonus') {
+    document.getElementById('msgBox').textContent = '🌟 BONUS! Επίλεξε ένα κομμάτι παζλ!';
+    document.getElementById('msgBox').className = 'msg-box bonus';
+    state.waitingForPiece = true;
+    state.piecesAvailable = getHiddenPieces();
+    highlightAvailablePieces();
+
+  } else {
+    const catKey = cat === 'topos' ? 'topos' :
+                   cat === 'xronos' ? 'xronos' :
+                   cat === 'tropos' ? 'tropos' : 'posotita';
+
+    document.getElementById('msgBox').innerHTML =
+      `Βρες ένα επίρρημα <strong>${CATEGORIES[catKey].icon} ${CATEGORIES[catKey].label}</strong> από τον πίνακα!`;
+    document.getElementById('msgBox').className = 'msg-box info';
+    state.waitingForAdverb = true;
+    state.currentCat = catKey;
+    startTimer();
+    document.getElementById('rollBtn').disabled = true;
+  }
+}
+
+// ============================================================
+// TIMER
+// ============================================================
+function startTimer() {
+  clearTimer();
+  updateTimerUI();
+  state.timerInterval = setInterval(() => {
+    state.timeLeft++;
+    updateTimerUI();
+  }, 1000);
+}
+
+function clearTimer() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+function updateTimerUI() {
+  const pct = Math.min((state.timeLeft / 60) * 100, 100);
+  document.getElementById('timerBar').style.width = pct + '%';
+  document.getElementById('timerText').textContent = `⏱ Χρόνος: ${state.timeLeft}s`;
+}
+
+// ============================================================
+// SELECT ADVERB
+// ============================================================
+function selectAdverb(idx) {
+  if (!state.waitingForAdverb || state.gameOver) return;
+
+  const item = state.shuffledWords[idx];
+  const chip = document.querySelector(`.adv-chip[data-idx="${idx}"]`);
+  if (!chip || chip.classList.contains('used')) return;
+
+  const correct = item.cat === state.currentCat;
+
+  if (correct) {
+    clearTimer();
+    const elapsed = state.timeLeft;
+    state.waitingForAdverb = false;
+    state.correct++;
+    state.points += 10;
+    chip.classList.add('correct', 'used');
+    updateScore();
+
+    document.getElementById('msgBox').innerHTML = `✅ Σωστά! <strong>${item.word}</strong> — επίρρημα ${CATEGORIES[state.currentCat].label}! ⏱ ${elapsed}s`;
+    document.getElementById('msgBox').className = 'msg-box success';
+
+    state.waitingForPiece = true;
+    state.piecesAvailable = getHiddenPieces();
+    highlightAvailablePieces();
+    document.getElementById('pickPrompt').className = 'pick-prompt active';
+
+  } else {
+    state.wrong++;
+    updateScore();
+    chip.classList.add('wrong');
+    setTimeout(() => chip.classList.remove('wrong'), 600);
+    document.getElementById('msgBox').innerHTML = `❌ Λάθος! <em>${item.word}</em> δεν είναι επίρρημα ${CATEGORIES[state.currentCat]?.label || ''}!`;
+    document.getElementById('msgBox').className = 'msg-box error';
+  }
+}
+
+// ============================================================
+// PUZZLE
+// ============================================================
+function getHiddenPieces() {
+  const hidden = [];
+  for (let i = 0; i < TOTAL_PIECES; i++) {
+    if (!state.piecesRevealed[i]) hidden.push(i);
+  }
+  return hidden;
+}
+
+function highlightAvailablePieces() {
+  const pieces = document.querySelectorAll('.puzzle-piece');
+  pieces.forEach((p, i) => {
+    if (!state.piecesRevealed[i]) {
+      p.classList.add('available');
+    }
+  });
+}
+
+function clearPieceHighlights() {
+  document.querySelectorAll('.puzzle-piece').forEach(p => p.classList.remove('available'));
+}
+
+function clickPiece(idx) {
+  if (!state.waitingForPiece || state.piecesRevealed[idx] || state.gameOver) return;
+
+  revealPiece(idx);
+  state.waitingForPiece = false;
+  clearPieceHighlights();
+  document.getElementById('pickPrompt').className = 'pick-prompt';
+
+  const revealed = state.piecesRevealed.filter(Boolean).length;
+
+  if (revealed >= TOTAL_PIECES) {
+    endGame();
+  } else {
+    document.getElementById('rollBtn').disabled = false;
+    updateScore();
+  }
+}
+
+function revealPiece(idx) {
+  state.piecesRevealed[idx] = true;
+  const piece = document.querySelector(`.puzzle-piece[data-idx="${idx}"]`);
+  piece.classList.add('revealed');
+  piece.classList.remove('available');
+  updateScore();
+}
+
+// ============================================================
+// SCORE
+// ============================================================
+function updateScore() {
+  document.getElementById('scoreCorrect').textContent = state.correct;
+  document.getElementById('scoreWrong').textContent = state.wrong;
+  const revealed = state.piecesRevealed.filter(Boolean).length;
+  document.getElementById('scorePieces').textContent = `${revealed}/${TOTAL_PIECES}`;
+  document.getElementById('scoreTotal').textContent = state.points;
+}
+
+// ============================================================
+// END GAME
+// ============================================================
+function endGame() {
+  state.gameOver = true;
+  clearTimer();
+  document.getElementById('rollBtn').disabled = true;
+
+  const revealed = state.piecesRevealed.filter(Boolean).length;
+  document.getElementById('winMsg').innerHTML =
+    `Αποκάλυψες όλο το παζλ!<br>
+     ✅ Σωστά: <strong>${state.correct}</strong> &nbsp;|&nbsp;
+     ❌ Λάθη: <strong>${state.wrong}</strong><br>
+     🏆 Σύνολο πόντων: <strong>${state.points}</strong>`;
+
+  setTimeout(() => {
+    document.getElementById('winOverlay').classList.add('show');
+  }, 800);
+}
+
+function restartGame() {
+  document.getElementById('winOverlay').classList.remove('show');
+  initGame();
+}
+
+// ============================================================
+// START
+// ============================================================
+initGame();
+</script>
+</body>
+</html>
